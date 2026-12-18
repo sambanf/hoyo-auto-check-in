@@ -92,6 +92,38 @@ def send_webhook(webhook_url: str, message: str) -> None:
         log("ERROR", f"Gagal mengirim notifikasi webhook: {exc}")
 
 
+def send_telegram(bot_token: str, chat_id: str, message: str) -> None:
+    if not bot_token or not chat_id:
+        return
+
+    url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
+    payload = json.dumps({"chat_id": chat_id, "text": message}).encode("utf-8")
+    req = urllib.request.Request(
+        url,
+        data=payload,
+        headers={
+            "Content-Type": "application/json",
+            "User-Agent": "HoyoAutoCheckin/1.0",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=REQUEST_TIMEOUT) as resp:
+            log("INFO", f"Notifikasi Telegram terkirim (HTTP {resp.status}).")
+    except Exception as exc:
+        log("ERROR", f"Gagal mengirim notifikasi Telegram: {exc}")
+
+
+def send_notifications(
+    webhook_url: str,
+    telegram_bot_token: str,
+    telegram_chat_id: str,
+    message: str,
+) -> None:
+    send_webhook(webhook_url, message)
+    send_telegram(telegram_bot_token, telegram_chat_id, message)
+
+
 def checkin_game(game: dict, cookie: str) -> tuple[bool, bool, str]:
     """Perform daily check-in for a single game.
 
@@ -149,6 +181,13 @@ def main() -> int:
 
     cookie = os.environ.get("HOYOLAB_COOKIE", "").strip()
     webhook_url = os.environ.get("WEBHOOK_URL", "").strip()
+    telegram_bot_token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    telegram_chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+    notify_on_success = os.environ.get("NOTIFY_ON_SUCCESS", "").strip().lower() in (
+        "1",
+        "true",
+        "yes",
+    )
     try:
         max_retries = max(0, int(os.environ.get("MAX_RETRIES", str(DEFAULT_MAX_RETRIES))))
     except ValueError:
@@ -157,7 +196,12 @@ def main() -> int:
     if not cookie:
         msg = "Environment variable HOYOLAB_COOKIE belum diatur atau kosong."
         log("ERROR", msg)
-        send_webhook(webhook_url, f"[HoYoLAB Check-In] ERROR: {msg}")
+        send_notifications(
+            webhook_url,
+            telegram_bot_token,
+            telegram_chat_id,
+            f"[HoYoLAB Check-In] ERROR: {msg}",
+        )
         return 1
 
     delay = random.randint(5, 45)
@@ -167,6 +211,7 @@ def main() -> int:
     pending_games = list(GAMES)
     cookie_expired = False
     last_errors: dict[str, str] = {}
+    success_details: dict[str, str] = {}
 
     for attempt in range(1, max_retries + 2):
         if attempt > 1:
@@ -192,6 +237,7 @@ def main() -> int:
 
             if ok:
                 log("INFO", f"{name}: {detail}")
+                success_details[name] = detail
             else:
                 log("ERROR", f"{name}: {detail}")
                 last_errors[name] = detail
@@ -213,11 +259,24 @@ def main() -> int:
             if cookie_expired
             else "[HoYoLAB Check-In] Gagal check-in setelah beberapa kali percobaan."
         )
-        send_webhook(webhook_url, "\n".join([header, *alerts]))
+        send_notifications(
+            webhook_url,
+            telegram_bot_token,
+            telegram_chat_id,
+            "\n".join([header, *alerts]),
+        )
         log("ERROR", "Selesai dengan error.")
         return 1
 
     log("INFO", "Semua proses check-in (Genshin Impact & Zenless Zone Zero) selesai tanpa error.")
+    if notify_on_success:
+        summary = [f"- {name}: {detail}" for name, detail in success_details.items()]
+        send_notifications(
+            webhook_url,
+            telegram_bot_token,
+            telegram_chat_id,
+            "\n".join(["[HoYoLAB Check-In] Selesai!", *summary]),
+        )
     return 0
 
 

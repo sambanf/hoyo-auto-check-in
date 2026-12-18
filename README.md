@@ -7,7 +7,7 @@ Fitur utama:
 - Jeda acak awal **5–45 detik**.
 - **Auto retry 5–10 menit** (default maksimal 2x retry) khusus untuk game yang gagal akibat error jaringan/server (jika cookie expired `retcode -100`, langsung kirim alert tanpa menunggu retry).
 - Konfigurasi via file `.env` lokal (`chmod 600`) yang mudah diperbarui lewat SSH.
-- Notifikasi webhook opsional saat gagal atau cookie expired.
+- Notifikasi opsional ke **Telegram** (atau Discord/Slack webhook) saat gagal/cookie expired (dan opsional saat sukses).
 
 ---
 
@@ -44,7 +44,15 @@ cp .env.example .env
 chmod 600 .env
 nano .env
 ```
-Isi `HOYOLAB_COOKIE` dengan cookie dari langkah 1 (dan `WEBHOOK_URL` jika ingin alert ke Discord/Slack), lalu simpan (`Ctrl+O`, `Enter`, `Ctrl+X`).
+Isi `HOYOLAB_COOKIE` dengan cookie dari langkah 1.
+
+**Opsional — Setup Notifikasi Telegram:**
+1. Chat ke `@BotFather` di Telegram -> kirim `/newbot` -> salin **Bot Token** ke `TELEGRAM_BOT_TOKEN`.
+2. Chat ke bot yang baru kamu buat lalu klik **Start** (wajib agar bot bisa mengirim pesan ke kamu).
+3. Chat ke `@userinfobot` untuk melihat **Id** kamu -> salin ke `TELEGRAM_CHAT_ID`.
+4. Jika ingin dapat laporan harian juga saat sukses (tidak hanya saat error), ubah `NOTIFY_ON_SUCCESS=true`.
+
+Simpan file `.env` (`Ctrl+O`, `Enter`, `Ctrl+X`).
 
 ### Step 4: Uji coba jalankan manual
 ```bash
