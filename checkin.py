@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """HoYoLAB Daily Auto Check-In (Genshin Impact & Zenless Zone Zero)."""
 
+from __future__ import annotations
+
 from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
 import random
+import socket
 import sys
 import time
 import urllib.error
@@ -120,7 +123,7 @@ def checkin_game(game: dict, cookie: str) -> tuple[bool, bool, str]:
         return False, False, f"HTTP error {exc.code}: {exc.reason}"
     except urllib.error.URLError as exc:
         return False, False, f"Network error: {exc.reason}"
-    except (TimeoutError, json.JSONDecodeError) as exc:
+    except (TimeoutError, socket.timeout, json.JSONDecodeError) as exc:
         return False, False, f"Response error: {exc}"
 
     retcode = data.get("retcode")
