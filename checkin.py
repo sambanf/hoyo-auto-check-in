@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HoYoLAB Daily Auto Check-In (Genshin Impact & Zenless Zone Zero)."""
+"""HoYoLAB Daily Auto Check-In (Genshin Impact, Honkai: Star Rail & Zenless Zone Zero)."""
 
 from __future__ import annotations
 
@@ -25,6 +25,14 @@ GAMES = [
         "name": "Genshin Impact",
         "url": "https://sg-hk4e-api.hoyolab.com/event/sol/sign?lang=en-us",
         "act_id": "e202102251931481",
+        "origin": "https://act.hoyolab.com",
+        "referer": "https://act.hoyolab.com/",
+        "extra_headers": {},
+    },
+    {
+        "name": "Honkai: Star Rail",
+        "url": "https://sg-public-api.hoyolab.com/event/luna/os/sign?lang=en-us",
+        "act_id": "e202303301540311",
         "origin": "https://act.hoyolab.com",
         "referer": "https://act.hoyolab.com/",
         "extra_headers": {},
@@ -268,7 +276,10 @@ def main() -> int:
         log("ERROR", "Selesai dengan error.")
         return 1
 
-    log("INFO", "Semua proses check-in (Genshin Impact & Zenless Zone Zero) selesai tanpa error.")
+    log(
+        "INFO",
+        "Semua proses check-in (Genshin Impact, Honkai: Star Rail & Zenless Zone Zero) selesai tanpa error.",
+    )
     if notify_on_success:
         summary = [f"- {name}: {detail}" for name, detail in success_details.items()]
         send_notifications(

@@ -1,9 +1,9 @@
-# HoYoLAB Auto Daily Check-In (Genshin Impact & Zenless Zone Zero)
+# HoYoLAB Auto Daily Check-In (Genshin Impact, Honkai: Star Rail & Zenless Zone Zero)
 
-Script Python 3.12 (tanpa external dependency) untuk auto daily check-in **Genshin Impact** dan **Zenless Zone Zero** di HoYoLAB.
+Script Python 3.12 (tanpa external dependency) untuk auto daily check-in **Genshin Impact**, **Honkai: Star Rail**, dan **Zenless Zone Zero** di HoYoLAB.
 
 Fitur utama:
-- Check-in otomatis **Genshin Impact** & **Zenless Zone Zero** dalam sekali jalan.
+- Check-in otomatis **Genshin Impact**, **Honkai: Star Rail**, & **Zenless Zone Zero** dalam sekali jalan.
 - Jeda acak awal **5–45 detik**.
 - **Auto retry 5–10 menit** (default maksimal 2x retry) khusus untuk game yang gagal akibat error jaringan/server (jika cookie expired `retcode -100`, langsung kirim alert tanpa menunggu retry).
 - Konfigurasi via file `.env` lokal (`chmod 600`) yang mudah diperbarui lewat SSH.
@@ -13,7 +13,7 @@ Fitur utama:
 
 ## 1. Ambil Cookie HoYoLAB
 
-1. Login ke [HoYoLAB](https://www.hoyolab.com/) lewat browser (akun yang sama untuk Genshin Impact & Zenless Zone Zero).
+1. Login ke [HoYoLAB](https://www.hoyolab.com/) lewat browser (akun yang sama untuk Genshin Impact, Honkai: Star Rail & Zenless Zone Zero).
 2. Buka **DevTools** (`F12`) -> tab **Application** (Chrome/Edge) atau **Storage** (Firefox).
 3. Pilih **Cookies** -> `https://www.hoyolab.com`.
 4. Salin nilai `ltuid_v2` dan `ltoken_v2`, lalu gabungkan dengan format:
@@ -58,7 +58,7 @@ Simpan file `.env` (`Ctrl+O`, `Enter`, `Ctrl+X`).
 ```bash
 python3 ~/HoyoAutoCheckin/checkin.py
 ```
-Pastikan muncul log sukses (atau *"Sudah check-in hari ini"*) untuk **Genshin Impact** dan **Zenless Zone Zero**.
+Pastikan muncul log sukses (atau *"Sudah check-in hari ini"*) untuk **Genshin Impact**, **Honkai: Star Rail**, dan **Zenless Zone Zero**.
 
 ---
 
